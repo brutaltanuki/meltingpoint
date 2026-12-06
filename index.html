@@ -940,7 +940,12 @@
       .backup-spine {width:88%;}
       .archive-category {width:25%;padding-top:7px;}.archive-category > span {font-size:5.5px;letter-spacing:0;}.archive-category strong {font-size:32px;}.archive-category small {font-size:8px;}.category-ooc {left:1%;}.category-log {right:0;}.category-etc {left:4%;}
     }
-</style>
+
+    .backup-category-page .backup-list {list-style:none;margin:0;padding:0;border-top:1px solid #ddd;}
+    .backup-category-page .backup-list li {margin:0;border-bottom:1px solid #eee;}
+    .backup-category-page .backup-list a,.backup-category-page .backup-list button {display:block;width:100%;padding:18px 0;text-align:left;background:none;border:0;text-decoration:none;color:#333;font:13px/1.6 "Mona12",sans-serif;}
+    .backup-category-page .backup-list a:hover,.backup-category-page .backup-list a:focus-visible {color:#1c43ff;}
+    </style>
 </head>
 <body class="intro-active">
   <section class="entry-gate" aria-label="MELTING POINT 입장">
@@ -1310,7 +1315,7 @@
       pair: { title: "pair +@", body: "" },
       list: { title: "list", body: "아직 등록된 항목이 없습니다." }
     };
-    const backupPosts = [];
+    const backupPosts = [{title:"꿈은 무의식을 비추는 거울",category:"OOC",href:"./backup/ooc/dream-mirror.html"}];
     const popup = document.querySelector(".site-popup");
     const popupTitle = document.querySelector("#popup-title");
     const popupBody = document.querySelector(".popup-body");
@@ -1338,9 +1343,9 @@
             <img class="backup-spine" src="./backup-spine.jpg" alt="완만한 곡선을 그리는 흑백 척추 드로잉">
             <svg class="backup-wires" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><path d="M185 126 H265 L340 156 M616 315 H557 L481 298 M210 480 H282 L365 464"/><circle cx="340" cy="156" r="3"/><circle cx="481" cy="298" r="3"/><circle cx="365" cy="464" r="3"/></svg>
             <nav class="backup-categories" aria-label="백업 카테고리">
-              <button type="button" class="archive-category category-ooc" data-category="OOC"><span>01 / OUT OF CHARACTER</span><strong>OOC</strong><small>설정과 기록 <i aria-hidden="true">↗</i></small></button>
-              <button type="button" class="archive-category category-log" data-category="LOG"><span>02 / CHRONICLE</span><strong>LOG</strong><small>함께 남긴 이야기 <i aria-hidden="true">↗</i></small></button>
-              <button type="button" class="archive-category category-etc" data-category="ETC"><span>03 / FRAGMENTS</span><strong>ETC</strong><small>그 밖의 조각들 <i aria-hidden="true">↗</i></small></button>
+              <button type="button" class="archive-category category-ooc" data-category="OOC"><span>01 / OUT OF CHARACTER</span><strong>OOC</strong></button>
+              <button type="button" class="archive-category category-log" data-category="LOG"><span>02 / CHRONICLE</span><strong>LOG</strong></button>
+              <button type="button" class="archive-category category-etc" data-category="ETC"><span>03 / FRAGMENTS</span><strong>ETC</strong></button>
             </nav>
           </div><footer class="backup-colophon"><span>THE ARCHIVE</span><span>OOC · LOG · ETC</span></footer>`;
         archive.querySelectorAll('[data-category]').forEach(button => button.onclick = () => showBackup(button.dataset.category));
@@ -1355,7 +1360,7 @@
         if (!posts.length) panel.append(paragraph('아직 등록된 글이 없습니다.', true));
         else {
           const list = document.createElement('ul'); list.className = 'backup-list';
-          posts.forEach(post => { const item = document.createElement('li'), button = document.createElement('button'); button.type='button'; button.textContent=post.title; button.onclick=()=>showPost(post); item.append(button); list.append(item); });
+          posts.forEach(post => { const item = document.createElement('li'), link = document.createElement(post.href ? 'a' : 'button'); link.textContent=post.title; if(post.href) link.href=post.href; else {link.type='button';link.onclick=()=>showPost(post);} item.append(link); list.append(item); });
           panel.append(list);
         }
         popupBody.replaceChildren(panel); title.tabIndex=-1; title.focus({preventScroll:true});
@@ -2085,7 +2090,7 @@
         }
         ctx.globalAlpha=1;
         if(progress===1){done=true;document.body.classList.remove('intro-active');if(page)page.inert=false;if(pets)pets.inert=false;gate.classList.add('finished');
-          setTimeout(()=>{gate.remove();removeEventListener('resize',resize);const target=document.querySelector('[data-popup]');if(target)target.focus({preventScroll:true});},reduced?160:460);return;}
+          setTimeout(()=>{gate.remove();removeEventListener('resize',resize);const target=document.querySelector('[data-popup]');if(target)target.focus({preventScroll:true});if(new URLSearchParams(location.search).get('archive')==='OOC'){document.querySelector('[data-popup="backup"]').click();showBackup('OOC');}},reduced?160:460);return;}
       }
       requestAnimationFrame(draw);
     }
