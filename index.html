@@ -908,7 +908,39 @@
       .right-scene .page-music {top:48cqh;}
       .mobile-banner-button {top:59cqh;}
     }
-    </style>
+    
+    .site-popup.backup-popup {width:min(840px,calc(100vw - 28px));background:#fff;max-height:92dvh;overflow-x:hidden;}
+    .backup-popup .popup-bar {padding:12px 20px 0;border:0;}
+    .backup-popup .popup-bar h2 {font:11px/1.4 "Mona12",sans-serif;}
+    .backup-popup .popup-body {padding:0 22px 16px;min-height:0;}
+    .backup-heading {position:absolute;z-index:2;left:28px;top:54px;pointer-events:none;}
+    .backup-heading p {font:8px/1.5 Arial,sans-serif;letter-spacing:.2em;color:#999;margin:0 0 8px;}
+    .backup-heading h3 {font:400 38px/1 Georgia,serif;letter-spacing:-.04em;margin:0;}
+    .backup-anatomy {position:relative;height:min(68dvh,620px);min-height:420px;isolation:isolate;}
+    .backup-spine {position:absolute;left:50%;top:0;transform:translateX(-50%);width:66%;height:100%;object-fit:contain;}
+    .backup-wires {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+    .backup-wires path {fill:none;stroke:#999;stroke-width:.65;vector-effect:non-scaling-stroke;}
+    .backup-wires circle {fill:#333;}
+    .archive-category {position:absolute;width:22%;border:0;border-top:1px solid #bbb;background:#ffffffdc;text-align:left;padding:10px 0 8px;color:#222;transition:color .2s,transform .2s;}
+    .archive-category > span {display:block;font:7px/1.5 Arial,sans-serif;letter-spacing:.1em;color:#999;white-space:nowrap;}
+    .archive-category strong {display:block;font:400 clamp(30px,4vw,48px)/1.2 Georgia,serif;letter-spacing:-.045em;margin:5px 0;}
+    .archive-category small {display:flex;align-items:center;justify-content:space-between;font:10px/1.5 "Mona12",sans-serif;color:#777;}
+    .archive-category i {font-style:normal;font-size:15px;}
+    .archive-category:hover,.archive-category:focus-visible {color:#1c43ff;transform:translateY(-3px);}
+    .archive-category:focus-visible {outline:1px dashed #1c43ff;outline-offset:5px;}
+    .category-ooc {left:5%;top:21%;}.category-log {right:4%;top:52.5%;}.category-etc {left:8%;top:80%;}
+    .backup-colophon {display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:12px;font:8px/1.5 Arial,sans-serif;color:#999;letter-spacing:.15em;}
+    .backup-category-page {padding:12px 14px 35px;min-height:280px;}
+    .backup-category-page h3 {font:400 48px/1.2 Georgia,serif;margin:28px 0 24px;}
+    .backup-category-page .empty-copy {font-size:12px;color:#999;border-top:1px solid #eee;padding-top:20px;}
+    @media(max-width:600px){
+      .backup-popup .popup-body {padding:0 14px 14px;}
+      .backup-heading {left:20px;top:50px;}.backup-heading h3 {font-size:28px;}.backup-heading p {font-size:6px;letter-spacing:.1em;}
+      .backup-anatomy {height:min(67dvh,570px);min-height:400px;}
+      .backup-spine {width:88%;}
+      .archive-category {width:25%;padding-top:7px;}.archive-category > span {font-size:5.5px;letter-spacing:0;}.archive-category strong {font-size:32px;}.archive-category small {font-size:8px;}.category-ooc {left:1%;}.category-log {right:0;}.category-etc {left:4%;}
+    }
+</style>
 </head>
 <body class="intro-active">
   <section class="entry-gate" aria-label="MELTING POINT 입장">
@@ -1293,26 +1325,42 @@
       const backButton = document.createElement("button");
       backButton.className = "back-to-list";
       backButton.textContent = "← 목록으로";
-      backButton.onclick = showBackup;
+      backButton.onclick = () => showBackup(post.category || 'ETC');
       popupBody.replaceChildren(backButton, paragraph(post.body));
     }
-    function showBackup() {
-      popupTitle.textContent = "backup";
-      popupBody.replaceChildren();
-      if (!backupPosts.length) {
-        popupBody.append(paragraph("아직 등록된 글이 없습니다.", true));
-        return;
+    function showBackup(category = null) {
+      const categories = ['OOC', 'LOG', 'ETC'];
+      popupTitle.textContent = category ? 'backup / ' + category : 'backup';
+      if (!categories.includes(category)) {
+        const archive = document.createElement('article'); archive.className = 'backup-archive';
+        archive.innerHTML = `<header class="backup-heading"><p>THEMIS / VEIN × MELT</p><h3>BACKUP</h3></header>
+          <div class="backup-anatomy">
+            <img class="backup-spine" src="./backup-spine.jpg" alt="완만한 곡선을 그리는 흑백 척추 드로잉">
+            <svg class="backup-wires" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><path d="M185 126 H265 L340 156 M616 315 H557 L481 298 M210 480 H282 L365 464"/><circle cx="340" cy="156" r="3"/><circle cx="481" cy="298" r="3"/><circle cx="365" cy="464" r="3"/></svg>
+            <nav class="backup-categories" aria-label="백업 카테고리">
+              <button type="button" class="archive-category category-ooc" data-category="OOC"><span>01 / OUT OF CHARACTER</span><strong>OOC</strong><small>설정과 기록 <i aria-hidden="true">↗</i></small></button>
+              <button type="button" class="archive-category category-log" data-category="LOG"><span>02 / CHRONICLE</span><strong>LOG</strong><small>함께 남긴 이야기 <i aria-hidden="true">↗</i></small></button>
+              <button type="button" class="archive-category category-etc" data-category="ETC"><span>03 / FRAGMENTS</span><strong>ETC</strong><small>그 밖의 조각들 <i aria-hidden="true">↗</i></small></button>
+            </nav>
+          </div><footer class="backup-colophon"><span>THE ARCHIVE</span><span>OOC · LOG · ETC</span></footer>`;
+        archive.querySelectorAll('[data-category]').forEach(button => button.onclick = () => showBackup(button.dataset.category));
+        popupBody.replaceChildren(archive);
+      } else {
+        const panel = document.createElement('section'); panel.className = 'backup-category-page';
+        const back = document.createElement('button'); back.className = 'character-back'; back.textContent = '← 카테고리로';
+        back.onclick = () => { showBackup(); popupBody.querySelector('[data-category="'+category+'"]').focus(); };
+        const title = document.createElement('h3'); title.textContent = category;
+        const posts = backupPosts.filter(post => (post.category || 'ETC').toUpperCase() === category);
+        panel.append(back, title);
+        if (!posts.length) panel.append(paragraph('아직 등록된 글이 없습니다.', true));
+        else {
+          const list = document.createElement('ul'); list.className = 'backup-list';
+          posts.forEach(post => { const item = document.createElement('li'), button = document.createElement('button'); button.type='button'; button.textContent=post.title; button.onclick=()=>showPost(post); item.append(button); list.append(item); });
+          panel.append(list);
+        }
+        popupBody.replaceChildren(panel); title.tabIndex=-1; title.focus({preventScroll:true});
       }
-      const list = document.createElement("ul");
-      list.className = "backup-list";
-      backupPosts.forEach(post => {
-        const item = document.createElement("li");
-        const button = document.createElement("button");
-        button.textContent = post.title;
-        button.onclick = () => showPost(post);
-        item.append(button); list.append(item);
-      });
-      popupBody.append(list);
+      popup.scrollTop = 0;
     }
 
     const characterSpecimens = [{"id":"octopus","name":"문어","file":"octopus.png","portrait":"portrait-octopus.png"},{"id":"lionfish","name":"쏠배감펭","file":"lionfish.png","portrait":"portrait-lionfish.png"},{"id":"jellyfish","name":"해파리","file":"jellyfish-complete.png","portrait":"portrait-melt.webp?v=20261115"},{"id":"seahorse","name":"해마","file":"seahorse.png","portrait":"portrait-seahorse.png"},{"id":"beluga","name":"벨루가","file":"beluga.png","portrait":"portrait-beluga.png"},{"id":"starfish","name":"불가사리","file":"starfish.png","portrait":"portrait-starfish.png"},{"id":"otter","name":"해달","file":"otter.png","portrait":"portrait-otter.png"},{"id":"turtle","name":"바다거북","file":"turtle.png","portrait":"portrait-turtle.png"},{"id":"hammerhead","name":"망치상어","file":"hammerhead.png","portrait":"vein-detail-20261115.webp"}];
@@ -1665,6 +1713,7 @@
         popup.classList.toggle("banner-info-popup", kind === "banner");
         popup.classList.toggle("banner-collection-popup", kind === "banners");
         popup.classList.toggle("list-popup", kind === "list");
+        popup.classList.toggle("backup-popup", kind === "backup");
         popup.classList.toggle("info-popup", kind === "info");
         popup.classList.toggle("pair-popup", kind === "pair");
         popup.classList.toggle("gacha-popup", kind === "gacha");
