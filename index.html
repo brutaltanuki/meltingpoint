@@ -945,8 +945,8 @@
     .backup-category-page .backup-list li {margin:0;border-bottom:1px solid #eee;}
     .backup-category-page .backup-list a,.backup-category-page .backup-list button {display:block;width:100%;padding:18px 0;text-align:left;background:none;border:0;text-decoration:none;color:#333;font:13px/1.6 "Mona12",sans-serif;}
     .backup-category-page .backup-list a:hover,.backup-category-page .backup-list a:focus-visible {color:#1c43ff;}
-    </style>
-</head>
+    .archive-return .entry-gate{display:none}.backup-list-empty{padding:20px 0;color:#999;font-size:12px;line-height:1.6}</style>
+<script>if(['OOC','LOG','ETC'].includes(new URLSearchParams(location.search).get('archive')))document.documentElement.classList.add('archive-return');</script></head>
 <body class="intro-active">
   <section class="entry-gate" aria-label="MELTING POINT 입장">
     <canvas aria-hidden="true"></canvas>
@@ -1357,9 +1357,9 @@
         const title = document.createElement('h3'); title.textContent = category;
         const posts = backupPosts.filter(post => (post.category || 'ETC').toUpperCase() === category);
         panel.append(back, title);
-        if (!posts.length) panel.append(paragraph('아직 등록된 글이 없습니다.', true));
-        else {
-          const list = document.createElement('ul'); list.className = 'backup-list';
+        {
+          const list = document.createElement('ul'); list.className = 'backup-list'; list.setAttribute('aria-label',category+' 글 목록');
+          if (!posts.length) {const empty=document.createElement('li');empty.className='backup-list-empty';empty.textContent='아직 등록된 글이 없습니다.';list.append(empty);}
           posts.forEach(post => { const item = document.createElement('li'), link = document.createElement(post.href ? 'a' : 'button'); link.textContent=post.title; if(post.href) link.href=post.href; else {link.type='button';link.onclick=()=>showPost(post);} item.append(link); list.append(item); });
           panel.append(list);
         }
@@ -2050,6 +2050,12 @@
   <script>
   (() => {
     const gate = document.querySelector('.entry-gate'), button = gate.querySelector('button'), canvas = gate.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const returnCategory = new URLSearchParams(location.search).get('archive');
+    if (['OOC','LOG','ETC'].includes(returnCategory)) {
+      gate.remove(); document.body.classList.remove('intro-active');
+      document.querySelector('[data-popup="backup"]').click(); showBackup(returnCategory);
+      return;
+    }
     const page = document.querySelector('main'); if(page) page.inert = true;
     const pets = document.querySelector('.floor-pets'); if(pets) pets.inert = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
